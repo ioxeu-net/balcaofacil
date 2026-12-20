@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#2a1065">
+<title>Balcão Fácil – Recibos, estoque, fiado e notas</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
+</head>
+<body>
+<header class="hero">
+  <img src="logo.svg" alt="" class="logo">
+  <div><h1>Balcão Fácil</h1><p>Seu balcão no celular: recibos, estoque, fiado e notas</p></div>
+</header>
+
+<main class="container">
+
+<section id="v-inicio" class="view">
+  <div id="avisoBackup" class="notice" hidden></div>
+  <div class="stats" id="stats"></div>
+  <div class="card" data-mod="estoque"><h2>⚠️ Vencimentos próximos</h2><div id="inVenc" class="lista"></div></div>
+  <div class="card" data-mod="fiado"><h2>⏰ Contas atrasadas</h2><div id="inAtras" class="lista"></div></div>
+  <div class="card" data-mod="notas"><h2>📑 Notas para o contador</h2><div id="inNotas" class="lista"></div></div>
+  <div class="card" data-mod="fornec"><h2>💸 Contas a pagar (7 dias)</h2><div id="inPagar" class="lista"></div></div>
+  <div class="card" data-mod="estoque"><h2>📲 Relatórios para WhatsApp</h2>
+    <p class="sub">Você confere o texto antes de enviar.</p>
+    <div class="row"><button class="btn-zap" data-act="rel-val">Vencimentos (7 dias)</button><button class="btn-zap" data-act="rel-fiado">Contas pendentes</button></div>
+  </div>
+</section>
+
+<section id="v-recibo" class="view" hidden>
+  <div class="card">
+    <h2><span class="step">1</span> Quem recebeu e quem pagou</h2>
+    <label for="rcEmit">Seu nome / empresa</label>
+    <input id="rcEmit" placeholder="Ex.: Maria Serviços de Limpeza" autocomplete="organization">
+    <label for="rcDocE">Seu CPF/CNPJ <span class="opt">(opcional)</span></label>
+    <input id="rcDocE" inputmode="numeric" placeholder="000.000.000-00">
+    <label for="rcCli">Nome do cliente</label>
+    <input id="rcCli" list="dlClientes" placeholder="Ex.: João da Silva">
+    <label for="rcDocC">CPF/CNPJ do cliente <span class="opt">(opcional)</span></label>
+    <input id="rcDocC" inputmode="numeric" placeholder="000.000.000-00">
+  </div>
+  <div class="card">
+    <h2><span class="step">2</span> O pagamento</h2>
+    <label for="rcDesc">Serviço ou produto</label>
+    <input id="rcDesc" placeholder="Ex.: Diária de limpeza residencial">
+    <div class="grid">
+      <div><label for="rcValor">Valor (R$)</label><input id="rcValor" inputmode="decimal" placeholder="150,00"></div>
+      <div><label for="rcData">Data</label><input type="date" id="rcData"></div>
+    </div>
+    <label for="rcForma">Forma de pagamento</label>
+    <select id="rcForma">
+      <option>Pix</option><option>Dinheiro</option><option>Cartão de Débito</option><option>Cartão de Crédito</option><option>Transferência Bancária</option>
+    </select>
+    <label for="rcTel">WhatsApp do cliente <span class="opt">(opcional)</span></label>
+    <input type="tel" id="rcTel" inputmode="tel" placeholder="(11) 91234-5678">
+    <button class="primary" data-act="rc-gerar">Gerar recibo ✨</button>
+    <button class="ghost" data-act="rc-pix">📷 Ler QR Code Pix para preencher o valor</button>
+  </div>
+  <div class="card"><h2>🧾 Últimos recibos</h2><div id="rcLista" class="lista"></div></div>
+</section>
+
+<section id="v-estoque" class="view" hidden>
+  <div class="card">
+    <h2>Cadastrar produto</h2>
+    <label for="esNome">Nome ou código de barras</label>
+    <div class="inline"><input id="esNome" list="dlProdutos" placeholder="Digite, use o leitor ou escaneie"><button class="small" data-act="es-scan">📷</button></div>
+    <div id="esMsg" class="hint" hidden></div>
+    <div class="grid">
+      <div><label for="esQtd">Quantidade</label><input type="number" id="esQtd" value="1" min="1" inputmode="numeric"></div>
+      <div><label for="esVenc">Vencimento</label><input type="date" id="esVenc"></div>
+    </div>
+    <label for="esPreco">Preço de venda <span class="opt">(opcional)</span></label>
+    <input id="esPreco" inputmode="decimal" placeholder="R$ 0,00">
+    <button class="primary" data-act="es-salvar">Salvar no estoque</button>
+  </div>
+  <div class="card"><h2>Produtos em estoque</h2><div id="esLista" class="lista"></div>
+    <div class="row"><button class="ghost" data-act="es-imprimir">🖨️ Imprimir / PDF</button><button class="btn-zap" data-act="rel-val">Vencimentos (7 dias)</button></div>
+  </div>
+</section>
+
+<section id="v-fiado" class="view" hidden>
+  <div class="card">
+    <h2>Nova venda fiada</h2>
+    <div class="grid">
+      <div><label for="fdCli">Cliente</label><input id="fdCli" list="dlClientes" placeholder="Nome completo"></div>
+      <div><label for="fdTel">WhatsApp</label><input id="fdTel" inputmode="tel" placeholder="(00) 00000-0000"></div>
+    </div>
+    <label for="fdProd">Adicionar produto</label>
+    <div class="inline"><input id="fdProd" list="dlProdutos" placeholder="Nome ou código"><button class="small" data-act="fd-scan">📷</button></div>
+    <div class="grid">
+      <div><label for="fdQtd">Qtd</label><input id="fdQtd" type="number" min="1" value="1" inputmode="numeric"></div>
+      <div><label for="fdPreco">Preço unitário</label><input id="fdPreco" inputmode="decimal" placeholder="R$ 0,00"></div>
+    </div>
+    <button class="ghost" data-act="fd-add">+ Adicionar item</button>
+    <div id="fdCarrinho" class="lista"></div>
+    <div class="total">Total: <b id="fdTotal">R$ 0,00</b></div>
+    <label for="fdVenc">Pagamento combinado</label>
+    <input type="date" id="fdVenc">
+    <label class="check"><input type="checkbox" id="fdBaixa" checked> Dar baixa no estoque</label>
+    <button class="primary" data-act="fd-salvar">Guardar venda fiada</button>
+  </div>
+  <div class="card">
+    <h2>Contas dos clientes</h2>
+    <div class="row"><button class="chip on" data-filtro="pendentes">Pendentes</button><button class="chip" data-filtro="todas">Todas</button></div>
+    <div id="fdLista" class="lista"></div>
+  </div>
+</section>
+
+<section id="v-fornec" class="view" hidden>
+  <div class="card">
+    <h2>🚚 Cadastrar fornecedor</h2>
+    <label for="fnNome">Nome do fornecedor</label>
+    <input id="fnNome" placeholder="Ex.: Distribuidora Silva">
+    <label for="fnTel">WhatsApp <span class="opt">(opcional)</span></label>
+    <input id="fnTel" inputmode="tel" placeholder="(11) 91234-5678">
+    <label for="fnProd">O que ele fornece <span class="opt">(opcional)</span></label>
+    <input id="fnProd" placeholder="Ex.: arroz, feijão, bebidas">
+    <button class="primary" data-act="fn-salvar">Salvar fornecedor</button>
+  </div>
+  <div class="card"><h2>Meus fornecedores</h2><div id="fnLista" class="lista"></div></div>
+  <div class="card">
+    <h2>💸 Registrar conta a pagar</h2>
+    <label for="cpForn">Fornecedor</label>
+    <select id="cpForn"></select>
+    <label for="cpDesc">Descrição</label>
+    <input id="cpDesc" placeholder="Ex.: Compra de bebidas, boleto 1/3">
+    <div class="grid">
+      <div><label for="cpValor">Valor</label><input id="cpValor" inputmode="decimal" placeholder="R$ 0,00"></div>
+      <div><label for="cpVenc">Vencimento</label><input type="date" id="cpVenc"></div>
+    </div>
+    <button class="primary" data-act="cp-salvar">Registrar conta</button>
+  </div>
+  <div class="card">
+    <h2>Contas a pagar</h2>
+    <div class="row"><button class="chip on" data-filtro-cp="pendentes">Pendentes</button><button class="chip" data-filtro-cp="todas">Todas</button></div>
+    <div id="cpLista" class="lista"></div>
+  </div>
+</section>
+
+<section id="v-notas" class="view" hidden>
+  <div class="card">
+    <h2>📑 Notas fiscais <button class="info" data-act="info-mei" aria-label="Regra do MEI sobre nota fiscal">ⓘ</button></h2>
+    <p class="sub">Registre as notas emitidas e as de compra e envie a lista ao seu contador.</p>
+    <div class="inline"><button class="ghost off" disabled>🔒 Emitir nota fiscal (em breve)</button><button class="info" data-act="info-emitir" aria-label="Sobre a emissão de nota">ⓘ</button></div>
+  </div>
+  <div class="card">
+    <h2>👤 Meu contador</h2>
+    <div class="grid">
+      <div><label for="ntContNome">Nome</label><input id="ntContNome" placeholder="Ex.: Carlos"></div>
+      <div><label for="ntContTel">WhatsApp</label><input id="ntContTel" inputmode="tel" placeholder="(11) 91234-5678"></div>
+    </div>
+    <button class="ghost" data-act="nt-contador">Salvar contador</button>
+  </div>
+  <div class="card">
+    <h2>Registrar nota</h2>
+    <label for="ntTipo">Tipo</label>
+    <select id="ntTipo"><option value="emitida">Nota emitida (venda ou serviço)</option><option value="compra">Nota recebida (compra de fornecedor)</option></select>
+    <div class="grid">
+      <div><label for="ntNum">Número</label><input id="ntNum" inputmode="numeric" placeholder="Ex.: 1234"></div>
+      <div><label for="ntData">Data</label><input type="date" id="ntData"></div>
+    </div>
+    <label for="ntParte">Cliente ou fornecedor</label>
+    <input id="ntParte" list="dlPartes" placeholder="Nome">
+    <label for="ntValor">Valor</label>
+    <input id="ntValor" inputmode="decimal" placeholder="R$ 0,00">
+    <label for="ntLink">Link do PDF/XML <span class="opt">(opcional)</span></label>
+    <input id="ntLink" inputmode="url" placeholder="https://...">
+    <button class="primary" data-act="nt-salvar">Registrar nota</button>
+  </div>
+  <div class="card">
+    <h2>Notas do mês</h2>
+    <label for="ntMes">Mês</label>
+    <input type="month" id="ntMes">
+    <div class="row"><button class="chip on" data-filtro-nt="pendentes">A enviar</button><button class="chip" data-filtro-nt="todas">Todas</button></div>
+    <div id="ntResumo" class="hint"></div>
+    <div id="ntLista" class="lista"></div>
+    <div class="row"><button class="btn-zap" data-act="nt-enviar">Enviar lista ao contador</button><button class="btn-copy" data-act="nt-share">Anexar arquivos e enviar</button></div>
+    <button class="ghost" data-act="nt-marcar">Marcar as do mês como enviadas</button>
+    <input id="ntArquivos" type="file" multiple accept=".pdf,.xml,image/*,application/pdf,text/xml" hidden>
+  </div>
+</section>
+
+<section id="v-mais" class="view" hidden>
+  <div class="card" id="licCard" hidden>
+    <h2>💳 Minha assinatura</h2>
+    <p class="sub" id="licStatus"></p>
+    <button class="ghost" data-act="lc-sair">Desativar neste aparelho</button>
+  </div>
+  <div class="card">
+    <h2>🎛️ Meu perfil</h2>
+    <p class="sub" id="pfResumo"></p>
+    <label class="check"><input type="checkbox" id="pfNotas"> Mostrar a aba Notas</label>
+    <button class="ghost" data-act="pf-abrir">Mudar meu perfil</button>
+  </div>
+  <div class="card">
+    <h2>👥 Histórico do cliente</h2>
+    <div class="inline"><input id="hcBusca" list="dlClientes" placeholder="Nome do cliente"><button class="small" data-act="hc-ver">Ver</button></div>
+    <div id="hcLista" class="lista"></div>
+  </div>
+  <div class="card">
+    <h2>☁️ Google Drive</h2>
+    <p class="sub">Guarde uma cópia automática na sua própria conta Google. O app só enxerga a pasta que ele cria.</p>
+    <div id="driveStatus" class="hint">Não conectado.</div>
+    <div class="row" id="driveBtns">
+      <button class="primary" data-act="dr-conectar">Conectar ao Google Drive</button>
+    </div>
+    <details class="passos"><summary>Passo a passo para usar</summary>
+      <ol>
+        <li>Toque em <b>Conectar ao Google Drive</b>.</li>
+        <li>Escolha a sua conta Google.</li>
+        <li>Na tela de permissão, aceite que o app crie e gerencie <b>os próprios arquivos</b>. Ele não lê o resto do seu Drive.</li>
+        <li>O app cria a pasta <b>Balcão Fácil</b> no seu Drive e envia a primeira cópia.</li>
+        <li>Depois, cada alteração é enviada sozinha quando houver internet e a conexão estiver ativa. Se a conexão expirar (acontece depois de cerca de 1 hora), toque em <b>Sincronizar agora</b>.</li>
+        <li>Em outro celular: instale o app, conecte a mesma conta e toque em <b>Restaurar do Drive</b>.</li>
+        <li>Para sair: toque em <b>Desconectar</b>. Para revogar de vez, vá em sua conta Google → Segurança → Apps com acesso à conta.</li>
+      </ol>
+    </details>
+  </div>
+  <div class="card">
+    <h2>💾 Cópia de segurança em arquivo</h2>
+    <p class="sub">Guarda tudo (recibos, estoque, fiados, clientes) num arquivo. Serve para trocar de celular ou se o navegador apagar os dados.</p>
+    <div class="row"><button class="btn-copy" data-act="bk-fazer">Guardar cópia agora</button><button class="ghost" data-act="bk-restaurar">Usar uma cópia salva</button></div>
+    <input id="bkArquivo" type="file" accept="application/json,.json" hidden>
+    <div id="bkStatus" class="hint"></div>
+  </div>
+  <div class="card">
+    <h2>💡 Ajuda e glossário</h2>
+    <div class="box">
+      <ul>
+        <li><b>Recibo:</b> comprovante de que um valor foi pago. Não substitui nota fiscal.</li>
+        <li><b>PVPS:</b> primeiro que vence, primeiro que sai.</li>
+        <li><b>Venda fiada:</b> o cliente leva agora e paga depois.</li>
+        <li><b>Pagamento parcial:</b> o cliente paga só uma parte; cada pagamento gera um recibo com o saldo.</li>
+        <li><b>Imprimir / PDF:</b> na janela de impressão, escolha "Salvar como PDF".</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<nav class="tabs">
+  <button data-view="inicio" class="on"><span>🏠</span>Início</button>
+  <button data-view="recibo"><span>🧾</span>Recibo</button>
+  <button data-view="estoque"><span>📦</span>Estoque</button>
+  <button data-view="fiado"><span>📒</span>Fiado</button>
+  <button data-view="fornec"><span>🚚</span>Fornec.</button>
+  <button data-view="notas"><span>📑</span>Notas</button>
+  <button data-view="mais"><span>⚙️</span>Mais</button>
+</nav>
+
+<datalist id="dlClientes"></datalist>
+<datalist id="dlProdutos"></datalist>
+<datalist id="dlPartes"></datalist>
+<div id="toast" role="status" hidden></div>
+
+<dialog id="dlgPreview">
+  <h2 id="pvTitulo"></h2>
+  <pre id="pvTexto"></pre>
+  <div class="row"><button class="btn-copy" id="pvCopiar">Copiar</button><button class="btn-zap" id="pvZap">WhatsApp</button></div>
+  <div class="row"><button class="ghost" id="pvImprimir">🖨️ Imprimir / PDF</button><button class="ghost" id="pvFechar">Fechar</button></div>
+</dialog>
+
+<dialog id="dlgPag">
+  <h2>Receber pagamento</h2>
+  <p id="pgInfo" class="sub"></p>
+  <label for="pgValor">Valor recebido</label>
+  <input id="pgValor" inputmode="decimal">
+  <label for="pgForma">Forma de pagamento</label>
+  <select id="pgForma"><option>Pix</option><option>Dinheiro</option><option>Cartão de Débito</option><option>Cartão de Crédito</option><option>Transferência Bancária</option></select>
+  <div class="row"><button class="primary" id="pgOk">Confirmar e gerar recibo</button><button class="ghost" id="pgCancel">Cancelar</button></div>
+</dialog>
+
+<dialog id="dlgPedido">
+  <h2 id="pdTitulo">Pedido</h2>
+  <label for="pdItens">Itens e quantidades</label>
+  <textarea id="pdItens" rows="6" placeholder="Ex.:&#10;10 cx arroz 5 kg&#10;5 cx feijão"></textarea>
+  <div class="row"><button class="primary" id="pdOk">Montar mensagem</button><button class="ghost" id="pdCancel">Cancelar</button></div>
+</dialog>
+
+<dialog id="dlgPerfil">
+  <h2>Vamos configurar seu Balcão 👋</h2>
+  <p class="sub">Duas perguntas rápidas. Você pode mudar depois, em Mais.</p>
+  <label>1. O que você faz?</label>
+  <div class="opts" id="pfAtiv">
+    <button type="button" data-v="servico">🛠️ Presto serviços</button>
+    <button type="button" data-v="loja">🏪 Tenho uma loja ou comércio</button>
+    <button type="button" data-v="ambos">✨ Os dois / mostrar tudo</button>
+  </div>
+  <label>2. Qual é a sua situação?</label>
+  <div class="opts" id="pfSit">
+    <button type="button" data-v="mei">MEI (tenho CNPJ)</button>
+    <button type="button" data-v="autonomo">Autônomo (só CPF)</button>
+    <button type="button" data-v="empresa">Empresa (ME ou outra)</button>
+  </div>
+  <div class="row"><button class="primary" id="pfOk">Começar</button><button class="ghost" id="pfCancel" hidden>Cancelar</button></div>
+</dialog>
+
+<dialog id="dlgInfo">
+  <h2 id="inTitulo"></h2>
+  <div id="inCorpo" class="box"></div>
+  <p class="sub" id="inData"></p>
+  <button class="ghost" id="inFechar">Entendi</button>
+</dialog>
+
+<dialog id="dlgLicenca">
+  <h2>🔑 Ative o Balcão Fácil</h2>
+  <p class="sub">Digite a chave de licença que você recebeu ao assinar.</p>
+  <input id="lcChave" placeholder="BF-XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="off">
+  <p id="lcMsg" class="sub" style="color:#b42318;font-weight:600"></p>
+  <button class="primary" id="lcOk">Ativar</button>
+  <a id="lcAssinar" class="ghost" style="display:block;text-align:center;text-decoration:none;padding:12px;border-radius:12px;margin-top:10px;font-weight:700" href="#" target="_blank" rel="noopener">Ainda não assinei: quero assinar</a>
+  <button class="ghost" id="lcBackup">💾 Baixar minha cópia de segurança</button>
+  <p class="sub">Seus dados continuam guardados neste aparelho.</p>
+</dialog>
+
+<dialog id="dlgScan">
+  <h2>Aponte para o código</h2>
+  <div id="reader"></div>
+  <button class="ghost" id="scCancel">Cancelar</button>
+</dialog>
+
+<script src="config.js"></script>
+<script src="core.js"></script>
+<script src="drive.js"></script>
+<script src="recibo.js"></script>
+<script src="estoque.js"></script>
+<script src="fiado.js"></script>
+<script src="fornecedor.js"></script>
+<script src="notas.js"></script>
+<script src="perfil.js"></script>
+<script src="license.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
