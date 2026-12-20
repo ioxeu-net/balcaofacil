@@ -1,0 +1,14 @@
+name = "balcao-facil-api"
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+
+[vars]
+# Endereços do app e da página de vendas, separados por vírgula (sem barra no final)
+ALLOWED_ORIGIN = "https://SEU-APP.pages.dev,https://SEU-SITE.pages.dev"
+MAX_DEVICES = "3"
+CARENCIA_DIAS = "3"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "balcao-facil"
+database_id = "COLE_AQUI_O_ID_DO_D1"
