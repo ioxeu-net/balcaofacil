@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Balcão Fácil – Recibo, estoque, fiado e notas no celular</title>
+<meta name="description" content="Recibos no WhatsApp, estoque com validade, caderneta de fiado, fornecedores e controle de notas para o contador. Assinatura de R$ 19 por mês, cancele quando quiser.">
+<meta name="theme-color" content="#2a1065">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='30' fill='%237c3aed'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,Arial,sans-serif;color:#1e1b3a;background:#faf8ff;line-height:1.55}
+.wrap{max-width:640px;margin:0 auto;padding:0 20px}
+.hero{background:linear-gradient(160deg,#2a1065 0%,#6d28d9 50%,#ec4899 100%);color:#fff;text-align:center;padding:48px 0 56px}
+.logo{width:76px;height:76px;filter:drop-shadow(0 8px 16px rgba(0,0,0,.35))}
+.brand{font-weight:700;letter-spacing:.3px;margin:8px 0 22px;opacity:.95}
+h1{font-size:clamp(28px,7vw,40px);line-height:1.15;margin:0 0 14px;letter-spacing:-.8px}
+.hero p{font-size:18px;margin:0 auto 26px;max-width:480px;opacity:.95}
+.btn{display:inline-block;background:#25d366;color:#fff;font-weight:700;font-size:18px;padding:16px 28px;border-radius:99px;text-decoration:none;box-shadow:0 10px 24px rgba(0,0,0,.28)}
+.btn:hover{filter:brightness(1.07)}
+.preco{margin-top:14px;font-size:15px;opacity:.95}.preco s{opacity:.7}.preco b{font-size:22px}
+section{padding:40px 0}
+h2{font-size:24px;margin:0 0 16px;color:#4c1d95;letter-spacing:-.4px}
+ul.lista{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+ul.lista li{background:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 4px 14px rgba(76,29,149,.08)}
+ul.lista b{display:block;color:#3b2a70}
+.passos{counter-reset:p;list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.passos li{counter-increment:p;display:flex;gap:12px;align-items:flex-start}
+.passos li:before{content:counter(p);flex:0 0 32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#ec4899);color:#fff;font-weight:700;display:grid;place-items:center}
+.nao{background:#fff7d6;border-radius:16px;padding:16px;font-size:15px}
+details{background:#fff;border-radius:14px;padding:14px 16px;margin-bottom:10px;box-shadow:0 4px 14px rgba(76,29,149,.08)}
+summary{cursor:pointer;font-weight:700;color:#3b2a70}
+details p{margin:10px 0 0}
+.final{background:#2a1065;color:#fff;text-align:center;padding:44px 0}
+.final h2{color:#fff}
+footer{text-align:center;font-size:13px;color:#6b6488;padding:22px 0 90px}
+.sticky{position:fixed;left:0;right:0;bottom:0;background:#fff;box-shadow:0 -6px 20px rgba(20,0,60,.2);padding:10px 16px;text-align:center;z-index:5}
+.sticky .btn{padding:12px 22px;font-size:16px;width:100%;max-width:420px}
+</style>
+</head>
+<body>
+
+<header class="hero"><div class="wrap">
+  <svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Recibo Rápido">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#ec4899"/></linearGradient></defs>
+<rect width="128" height="128" rx="30" fill="url(#g)"/>
+<path d="M36 22h56a4 4 0 0 1 4 4v66l-8-6-8 6-8-6-8 6-8-6-8 6-8-6-4 3V26a4 4 0 0 1 4-4z" fill="#fff"/>
+<rect x="44" y="36" width="40" height="6" rx="3" fill="#c4b5fd"/>
+<rect x="44" y="49" width="28" height="6" rx="3" fill="#ddd6fe"/>
+<circle cx="92" cy="92" r="22" fill="#25d366" stroke="#fff" stroke-width="5"/>
+<path d="M81 92l8 8 15-16" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+  <div class="brand">Balcão Fácil</div>
+  <h1>Recibo, estoque e fiado no seu celular.<br>Por menos de R$ 1 por dia.</h1>
+  <p>Chega de caderno. Tudo o que o pequeno negócio precisa, em um app simples. Cancele quando quiser.</p>
+  <a class="btn js-cta" href="#">Quero o Balcão Fácil</a>
+  <div class="preco">Assinatura de <b class="js-preco">R$ 19</b>/mês <s class="js-preco-de"></s></div>
+</div></header>
+
+<main class="wrap">
+<section>
+  <h2>O que você faz com ele</h2>
+  <ul class="lista">
+    <li><b>🧾 Recibo no WhatsApp</b>Gera o recibo numerado, com valor por extenso, e envia para o cliente em segundos.</li>
+    <li><b>📦 Estoque com validade</b>Avisa o que está perto de vencer. Cadastre pelo leitor de código de barras da câmera.</li>
+    <li><b>📒 Caderneta de fiado</b>Registra a compra, aceita pagamento parcial, gera o recibo de cada pagamento e cobra pelo WhatsApp.</li>
+    <li><b>🚚 Fornecedores</b>Cadastro, pedido pelo WhatsApp e contas a pagar com vencimento.</li>
+    <li><b>📑 Notas para o contador</b>Controla as notas emitidas e as de compra e envia a lista ao seu contador.</li>
+    <li><b>☁️ Seus dados são seus</b>Ficam no seu aparelho e, se você quiser, numa cópia no seu próprio Google Drive.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Como funciona</h2>
+  <ol class="passos">
+    <li><div><b>Assine</b><br>R$ 19 por mês. Cancele quando quiser.</div></li>
+    <li><div><b>Receba a sua chave</b><br>Ao assinar, você vê a chave de licença. Abra o app no celular, digite a chave e toque em "Adicionar à tela inicial".</div></li>
+    <li><div><b>Responda duas perguntas</b><br>O app mostra só o que serve para o seu tipo de negócio.</div></li>
+  </ol>
+</section>
+
+<section>
+  <h2>Para quem é</h2>
+  <p>Feito para quem toca o próprio negócio: prestadores de serviço, autônomos, MEI, mercadinhos, padarias, salões, oficinas e lojas de bairro.</p>
+  <div class="nao"><b>O que ele não faz:</b> não emite nota fiscal. Ele controla as notas e envia ao seu contador. Para emitir, use o portal do governo ou o emissor da sua prefeitura.</div>
+</section>
+
+<section>
+  <h2>Perguntas</h2>
+  <details><summary>Quanto custa?</summary><p>R$ 19 por mês, sem fidelidade. Você cancela quando quiser, pelo Mercado Pago.</p></details>
+  <details><summary>Funciona em iPhone e Android?</summary><p>Sim. Ele roda no navegador do celular e pode ser instalado na tela inicial.</p></details>
+  <details><summary>Onde ficam meus dados?</summary><p>No seu aparelho. Você também pode guardar uma cópia no seu Google Drive, e o app só enxerga a pasta que ele mesmo cria.</p></details>
+  <details><summary>E se eu trocar de celular?</summary><p>Restaure a cópia pelo Google Drive ou por um arquivo de backup.</p></details>
+  <details><summary>E se eu cancelar?</summary><p class="js-garantia">Você continua usando até o fim do período pago. Seus dados ficam com você e podem ser baixados a qualquer momento.</p></details>
+  <details><summary>Preciso de ajuda para começar?</summary><p>Chame no WhatsApp e responderemos para tirar sua dúvida.</p></details>
+</section>
+</main>
+
+<div class="final"><div class="wrap">
+  <h2>Deixe o caderno na gaveta</h2>
+  <a class="btn js-cta" href="#">Assinar por <span class="js-preco">R$ 19</span>/mês</a>
+</div></div>
+
+<footer>Balcão Fácil · <a class="js-zap" href="#">Fale no WhatsApp</a></footer>
+<div class="sticky"><a class="btn js-cta" href="#">Quero o Balcão Fácil</a></div>
+
+<script>
+// EDITE AQUI
+const CONFIG={
+  CHECKOUT_URL:'',        // link do plano de assinatura do Mercado Pago
+  WHATSAPP:'',            // seu número com DDI e DDD, só dígitos. Ex.: 5511912345678
+  PRECO:'R$ 19',
+  PRECO_DE:'',            // deixe vazio para esconder o preço riscado
+  GARANTIA:'Você continua usando até o fim do período pago. Seus dados ficam com você e podem ser baixados a qualquer momento.'
+};
+const zap=CONFIG.WHATSAPP?`https://wa.me/${CONFIG.WHATSAPP}?text=${encodeURIComponent('Olá! Quero saber mais sobre o Balcão Fácil.')}`:'#';
+document.querySelectorAll('.js-cta').forEach(a=>a.href=CONFIG.CHECKOUT_URL||zap);
+document.querySelectorAll('.js-zap').forEach(a=>a.href=zap);
+document.querySelectorAll('.js-preco').forEach(e=>e.textContent=CONFIG.PRECO);
+document.querySelectorAll('.js-preco-de').forEach(e=>{e.textContent=CONFIG.PRECO_DE;e.hidden=!CONFIG.PRECO_DE});
+document.querySelectorAll('.js-garantia').forEach(e=>e.textContent=CONFIG.GARANTIA);
+</script>
+</body>
+</html>
