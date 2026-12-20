@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Obrigado! – Balcão Fácil</title>
+<style>
+body{margin:0;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:linear-gradient(160deg,#2a1065,#6d28d9 50%,#ec4899) fixed;min-height:100vh;display:grid;place-items:center;padding:20px;color:#1e1b3a}
+.card{background:#fff;border-radius:22px;padding:26px;max-width:460px;width:100%;box-shadow:0 12px 30px rgba(20,0,60,.3);text-align:center}
+h1{margin:0 0 8px;color:#4c1d95;font-size:26px}
+.chave{font-family:Consolas,monospace;font-size:24px;font-weight:700;background:#f1fdf5;border:2px dashed #25d366;border-radius:14px;padding:14px;margin:16px 0;letter-spacing:1px;word-break:break-all}
+button,a.btn{display:block;width:100%;padding:14px;border-radius:12px;border:none;font-size:16px;font-weight:700;cursor:pointer;margin-top:10px;text-decoration:none;text-align:center}
+.cp{background:#ffc93c;color:#3b2a00}.go{background:#25d366;color:#fff}
+ol{text-align:left;line-height:1.6;padding-left:20px}.sub{color:#6b6488;font-size:14px}
+</style></head><body><div class="card">
+<h1>🎉 Obrigado por assinar!</h1>
+<p id="msg" class="sub">Estamos confirmando o seu pagamento. Isso leva alguns segundos...</p>
+<div id="chave" class="chave" hidden></div>
+<button id="copiar" class="cp" hidden>Copiar chave</button>
+<a id="app" class="btn go" href="#" hidden>Abrir o Balcão Fácil</a>
+<ol id="passos" hidden><li>Abra o app e cole a chave quando ele pedir.</li><li>No menu do navegador, toque em "Adicionar à tela inicial".</li><li>Guarde esta chave: você vai precisar dela em outro aparelho.</li></ol>
+<p class="sub" id="ajuda">Se a chave não aparecer em alguns minutos, fale com a gente pelo WhatsApp informando o e-mail da compra.</p>
+</div>
+<script>
+// EDITE AQUI
+const CONFIG={API_URL:'',APP_URL:'',WHATSAPP:''};
+const id=new URLSearchParams(location.search).get('preapproval_id')||'';
+const $=s=>document.querySelector(s);
+if(CONFIG.WHATSAPP){$('#ajuda').innerHTML='Se a chave não aparecer em alguns minutos, <a href="https://wa.me/'+CONFIG.WHATSAPP+'">fale com a gente no WhatsApp</a> informando o e-mail da compra.'}
+let tent=0;
+async function busca(){
+  if(!CONFIG.API_URL||!id){$('#msg').textContent='Não encontramos os dados da compra nesta página. Fale com o suporte.';return}
+  try{
+    const r=await(await fetch(CONFIG.API_URL.replace(/\/$/,'')+'/chave?preapproval_id='+encodeURIComponent(id))).json();
+    if(r.ok){$('#msg').textContent='Pagamento confirmado! Esta é a sua chave de licença:';$('#chave').textContent=r.chave;
+      $('#chave').hidden=false;$('#copiar').hidden=false;$('#passos').hidden=false;if(CONFIG.APP_URL){$('#app').href=CONFIG.APP_URL;$('#app').hidden=false}
+      $('#copiar').onclick=()=>navigator.clipboard.writeText(r.chave).then(()=>$('#copiar').textContent='Copiada!');return}
+  }catch(e){}
+  if(++tent<20)setTimeout(busca,3000);else $('#msg').textContent='A confirmação está demorando. Aguarde alguns minutos e atualize a página.';
+}
+busca();
+</script></body></html>
